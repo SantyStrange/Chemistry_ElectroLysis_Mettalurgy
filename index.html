@@ -1,0 +1,1534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title> CHEMISTRY ELECTROLYSIS AND METTALURGY </title>
+<style>
+    :root {
+        --bg-color: #121212;
+        --surface-color: #1e1e1e;
+        --primary-cyan: #369BFF;
+        --primary-blue: #2979ff;
+        --text-primary: #ffffff;
+        --text-secondary: #b3b3b3;
+        --border-color: #333333;
+        
+        --color-not-visited: #9e9e9e;
+        --color-not-answered: #f44336;
+        --color-answered: #4caf50;
+        --color-marked: #9c27b0;
+    }
+    
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    
+    /* 100dvh prevents mobile browser URL bars from hiding the bottom elements */
+    body { background-color: var(--bg-color); color: var(--text-primary); height: 100vh; height: 100dvh; overflow: hidden; display: flex; flex-direction: column; }
+    
+    /* Views */
+    .view { display: none; flex-direction: column; height: 100%; overflow: hidden; }
+    .view.active { display: flex; }
+    
+    /* Landing Page */
+    .landing-container { max-width: 800px; margin: auto; padding: 40px 20px; text-align: center; overflow-y: auto; }
+    .landing-container h1 { color: var(--primary-cyan); font-size: 2rem; margin-bottom: 20px; }
+    .instructions { background: var(--surface-color); border: 1px solid var(--border-color); border-radius: 10px; padding: 25px; text-align: left; margin-bottom: 30px; line-height: 1.6; }
+    .instructions h3 { color: var(--primary-cyan); margin-bottom: 15px; }
+    .instructions ul { margin-left: 20px; }
+    .start-btn { background: var(--primary-blue); color: #fff; border: none; padding: 15px 30px; font-size: 1.2rem; font-weight: bold; border-radius: 5px; cursor: pointer; transition: 0.2s; text-transform: uppercase; }
+    .start-btn:hover { background: #1565c0; transform: scale(1.05); }
+
+    /* Header */
+    .header { background-color: var(--surface-color); border-bottom: 2px solid var(--primary-cyan); padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; flex-shrink: 0; z-index: 50; box-shadow: 0 4px 6px rgba(0,0,0,0.3); }
+    .header h1 { font-size: 1.2rem; font-weight: 600; color: var(--primary-cyan); }
+    .timer-container { font-size: 1.2rem; font-weight: bold; background: #2a2a2a; padding: 5px 15px; border-radius: 5px; border: 1px solid var(--primary-blue); }
+    
+    /* Mobile Top Bar (Toggle Palette & Submit) */
+    .mobile-top-bar { display: none; width: 100%; flex-shrink: 0; z-index: 40; border-bottom: 1px solid var(--border-color); }
+    .mobile-top-bar button { flex: 1; padding: 12px; border: none; font-weight: bold; font-size: 0.95rem; cursor: pointer; text-transform: uppercase; }
+    .btn-toggle-top { background: #2a2a2a; color: var(--primary-cyan); border-right: 1px solid var(--border-color) !important; }
+    .btn-submit-top { background: var(--color-answered); color: #fff; }
+
+    /* Main Layout */
+    .main-container { display: flex; flex: 1; overflow: hidden; position: relative; }
+    
+    /* Quiz Left Panel */
+    .quiz-left-panel { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+    
+    /* Question Scrolling Area */
+    .question-scroll-area { flex: 1; overflow-y: auto; padding: 20px; padding-bottom: 40px; }
+    .q-header { display: flex; justify-content: space-between; margin-bottom: 20px; font-weight: bold; font-size: 1.1rem; color: var(--primary-cyan); border-bottom: 1px solid var(--border-color); padding-bottom: 10px; }
+    .question-text { font-size: 1.1rem; line-height: 1.6; margin-bottom: 15px; }
+    .question-tamil { font-size: 1.1rem; line-height: 1.6; color: var(--primary-cyan); margin-bottom: 25px; }
+    
+    .options-list { display: flex; flex-direction: column; gap: 12px; }
+    .option-label { display: flex; align-items: center; padding: 12px 15px; background: #2a2a2a; border: 1px solid var(--border-color); border-radius: 8px; cursor: pointer; transition: 0.2s; }
+    .option-label:hover { border-color: var(--primary-cyan); background: #333; }
+    .option-label input { margin-right: 15px; transform: scale(1.2); accent-color: var(--primary-cyan); }
+    
+    /* Pinned Action Buttons Footer */
+    .action-buttons { flex-shrink: 0; display: flex; flex-wrap: wrap; gap: 10px; padding: 15px 20px; background: var(--surface-color); border-top: 1px solid var(--border-color); z-index: 10; box-shadow: 0 -4px 10px rgba(0,0,0,0.3); }
+    .btn { padding: 10px 15px; border: none; border-radius: 5px; font-weight: bold; cursor: pointer; transition: 0.2s; color: #fff; text-transform: uppercase; font-size: 0.85rem; display: flex; justify-content: center; align-items: center; text-align: center; }
+    .btn-prev { background: #424242; }
+    .btn-prev:hover { background: #616161; }
+    .btn-clear { background: #f44336; }
+    .btn-clear:hover { background: #d32f2f; }
+    .btn-mark { background: var(--color-marked); }
+    .btn-mark:hover { background: #7b1fa2; }
+    .btn-save { background: var(--primary-blue); margin-left: auto; }
+    .btn-save:hover { background: #1565c0; }
+
+    /* Palette Section */
+    .palette-section { width: 320px; background: var(--surface-color); border-left: 1px solid var(--border-color); display: flex; flex-direction: column; transition: transform 0.3s ease; flex-shrink: 0; }
+    .palette-header { padding: 15px; border-bottom: 1px solid var(--border-color); font-weight: bold; display: flex; justify-content: space-between; align-items: center; }
+    .palette-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; padding: 15px; overflow-y: auto; }
+    .q-bubble { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; border-radius: 5px; cursor: pointer; font-weight: bold; font-size: 0.9rem; color: #fff; background: var(--color-not-visited); border: 2px solid transparent; }
+    .q-bubble.active { border-color: var(--primary-cyan); transform: scale(1.1); box-shadow: 0 0 8px var(--primary-cyan); }
+    
+    .status-0 { background: var(--color-not-visited); color: #000; } 
+    .status-1 { background: var(--color-not-answered); } 
+    .status-2 { background: var(--color-answered); } 
+    .status-3 { background: var(--color-marked); } 
+    .status-4 { background: var(--color-marked); position: relative; } 
+    .status-4::after { content: ''; position: absolute; bottom: 2px; right: 2px; width: 8px; height: 8px; background: var(--color-answered); border-radius: 50%; border: 1px solid #fff; }
+
+    .legend { padding: 15px; font-size: 0.8rem; border-top: 1px solid var(--border-color); display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .legend-item { display: flex; align-items: center; gap: 5px; }
+    .legend-box { width: 15px; height: 15px; border-radius: 3px; }
+    .btn-submit-desktop { background: var(--color-answered); width: 100%; padding: 12px; }
+
+    /* Custom Modals (No native alerts) */
+    .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 2000; justify-content: center; align-items: center; padding: 20px; }
+    .modal-content { background: var(--surface-color); padding: 30px; border-radius: 10px; width: 100%; max-width: 500px; border: 1px solid var(--border-color); text-align: center; box-shadow: 0 5px 15px rgba(0,0,0,0.5); }
+    .modal-content h2 { color: var(--primary-cyan); margin-bottom: 20px; }
+    .modal-actions { display: flex; justify-content: center; gap: 15px; margin-top: 25px; }
+    
+    /* Results View */
+    .results-container { max-width: 900px; margin: auto; padding: 40px 20px; text-align: center; overflow-y: auto; width: 100%; }
+    .result-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; margin: 30px 0; }
+    .stat-box { background: #2a2a2a; padding: 20px; border-radius: 8px; border-bottom: 4px solid #666; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .stat-box.st-score { border-color: var(--primary-cyan); grid-column: span 2; }
+    .stat-box.st-correct { border-color: var(--color-answered); }
+    .stat-box.st-wrong { border-color: var(--color-not-answered); }
+    .stat-box h3 { font-size: 2.5rem; margin-bottom: 5px; }
+    .stat-box.st-score h3 { font-size: 3.5rem; color: var(--primary-cyan); }
+    
+    /* Tabbed Review Section */
+    #detailed-review-section { display: none; margin-top: 40px; }
+    .review-tabs { display: flex; gap: 10px; margin-bottom: 20px; justify-content: center; flex-wrap: wrap; }
+    .tab-btn { background: #2a2a2a; border: 1px solid var(--border-color); color: var(--text-secondary); padding: 12px 15px; border-radius: 5px; cursor: pointer; font-weight: bold; flex: 1; min-width: 110px; text-align: center; transition: 0.2s; }
+    .tab-btn:hover { background: #333; }
+    .tab-btn.active { color: #fff; border-bottom: 3px solid; }
+    .tab-btn[data-tab="correct"].active { border-color: var(--color-answered); background: rgba(76, 175, 80, 0.1); }
+    .tab-btn[data-tab="wrong"].active { border-color: var(--color-not-answered); background: rgba(244, 67, 54, 0.1); }
+    .tab-btn[data-tab="unattempted"].active { border-color: var(--color-not-visited); background: rgba(158, 158, 158, 0.1); }
+    
+    .tab-content { display: none; text-align: left; }
+    .tab-content.active { display: block; }
+    
+    .review-item { padding: 20px; background: #2a2a2a; margin-bottom: 15px; border-radius: 8px; border-left: 5px solid var(--border-color); }
+    .review-item.correct { border-left-color: var(--color-answered); }
+    .review-item.wrong { border-left-color: var(--color-not-answered); }
+    .review-item.unattempted { border-left-color: var(--color-not-visited); }
+    
+    .answer-tag { display: inline-block; padding: 4px 8px; border-radius: 4px; font-size: 0.85rem; font-weight: bold; margin-top: 10px; }
+    .tag-correct { background: rgba(76, 175, 80, 0.2); color: #81c784; border: 1px solid #4caf50; }
+    .tag-wrong { background: rgba(244, 67, 54, 0.2); color: #e57373; border: 1px solid #f44336; }
+    .tag-unattempted { background: rgba(158, 158, 158, 0.2); color: #e0e0e0; border: 1px solid #9e9e9e; }
+    
+    .explanation-box { margin-top: 12px; padding: 12px; background: #1e1e1e; border-radius: 5px; border-left: 3px solid var(--primary-cyan); font-size: 0.95rem; line-height: 1.5; color: #ddd; }
+
+    /* MOBILE SPECIFIC OVERRIDES */
+    @media (max-width: 768px) {
+        .mobile-top-bar { display: flex; }
+        .palette-section { position: absolute; top: 0; right: 0; height: 100%; transform: translateX(100%); z-index: 100; box-shadow: -5px 0 15px rgba(0,0,0,0.5); }
+        .palette-section.open { transform: translateX(0); }
+        
+        .result-grid { grid-template-columns: 1fr; }
+        .stat-box.st-score { grid-column: span 1; }
+        
+        .action-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            padding: 10px;
+            padding-bottom: max(10px, env(safe-area-inset-bottom));
+        }
+        .btn-save { grid-column: span 2; margin-left: 0; padding: 15px; font-size: 1.1rem; order: 1; }
+        .btn-mark { order: 2; padding: 12px; }
+        .btn-clear { order: 3; padding: 12px; }
+        .btn-prev { grid-column: span 2; order: 4; padding: 12px; }
+    }
+</style>
+</head>
+<body>
+
+<!-- VIEW 1: Landing Page -->
+<div id="view-landing" class="view active">
+    <div class="landing-container">
+        <h1>METALS ELECTROLYSIS METALLURGY</h1>
+        <div class="instructions">
+            <h3>📝 Instructions:</h3>
+            <ul>
+                <li><strong>Total Questions:</strong> 100 (Bilingual: English & Tamil).</li>
+                <li><strong>Time Allotted:</strong> 30 Minutes.</li>
+                <li><strong>Marking Scheme:</strong> +1 mark for correct answers, <strong>-0.33 marks</strong> for incorrect answers.</li>
+                <li>Questions are shuffled automatically for every attempt.</li>
+                <li>Use the Question Palette to navigate. You can Mark questions for review.</li>
+                <li>Ensure you have a stable connection. Do not refresh the page during the exam.</li>
+            </ul>
+        </div>
+        <button class="start-btn" onclick="startQuiz()">I am ready to begin</button>
+    </div>
+</div>
+
+<!-- VIEW 2: Main Quiz -->
+<div id="view-quiz" class="view">
+    
+    <div class="header">
+        <h1>METALS ELECTROLYSIS METTALURGY</h1>
+        <div class="timer-container" id="timer">30:00</div>
+    </div>
+
+    <!-- Mobile Explicit Top Bar -->
+    <div class="mobile-top-bar">
+        <button class="btn-toggle-top" onclick="togglePalette()">☰ Question Palette</button>
+        <button class="btn-submit-top" onclick="showSubmitConfirm()">Submit Exam</button>
+    </div>
+
+    <div class="main-container">
+        
+        <!-- Question Panel (Scrollable content + Fixed Footer) -->
+        <div class="quiz-left-panel">
+            
+            <div class="question-scroll-area">
+                <div class="q-header">
+                    <span id="q-no">Question 1</span>
+                    <span style="color: var(--text-secondary); font-size: 0.9rem;">Negative Marks: -0.33</span>
+                </div>
+                
+                <div class="question-text" id="q-text-en">Loading...</div>
+                <div class="question-tamil" id="q-text-ta">ஏற்றுகிறது...</div>
+                
+                <div class="options-list" id="options-container"></div>
+            </div>
+            
+            <!-- Fixed Action Buttons Footer -->
+            <div class="action-buttons">
+                <button class="btn btn-save" onclick="saveAndNext()">Save & Next ►</button>
+                <button class="btn btn-mark" onclick="markAndNext()">Mark & Next</button>
+                <button class="btn btn-clear" onclick="clearResponse()">Clear</button>
+                <button class="btn btn-prev" onclick="prevQuestion()">◄ Previous</button>
+            </div>
+            
+        </div>
+        
+        <!-- Collapsible Palette -->
+        <div class="palette-section" id="palette">
+            <div class="palette-header">
+                <span>Question Palette</span>
+                <button onclick="togglePalette()" class="btn btn-prev" style="padding: 5px; display: none;" id="close-palette-btn">X</button>
+            </div>
+            <div class="palette-grid" id="palette-grid"></div>
+            <div class="legend">
+                <div class="legend-item"><div class="legend-box status-2"></div> Answered</div>
+                <div class="legend-item"><div class="legend-box status-1"></div> Not Answered</div>
+                <div class="legend-item"><div class="legend-box status-0"></div> Not Visited</div>
+                <div class="legend-item"><div class="legend-box status-3"></div> Marked</div>
+                <div class="legend-item"><div class="legend-box status-4"></div> Ans & Marked</div>
+            </div>
+            <div style="padding: 15px;">
+                <button class="btn btn-submit btn-submit-desktop" onclick="showSubmitConfirm()">SUBMIT EXAM</button>
+            </div>
+        </div>
+        
+    </div>
+</div>
+
+<!-- Custom Confirmation Modal -->
+<div class="modal-overlay" id="confirm-modal">
+    <div class="modal-content">
+        <h2>Submit Exam?</h2>
+        <p>Are you sure you want to submit? You will not be able to change your answers.</p>
+        <p id="unanswered-warning" style="color: var(--color-not-answered); margin-top: 10px; font-weight: bold; display: none;"></p>
+        <div class="modal-actions">
+            <button class="btn btn-prev" onclick="closeSubmitConfirm()">No, Go Back</button>
+            <button class="btn btn-submit" style="width: auto; margin-top: 0; padding: 10px 20px;" onclick="submitExam()">Yes, Submit</button>
+        </div>
+    </div>
+</div>
+
+<!-- VIEW 3: Results & Review -->
+<div id="view-results" class="view">
+    <div class="results-container">
+        <h1 style="color: var(--primary-cyan); font-size: 2.2rem; margin-bottom: 20px;">Exam Submitted Successfully</h1>
+        
+        <div class="result-grid">
+            <div class="stat-box st-score">
+                <div>Final Score</div>
+                <h3 id="res-score">0.00</h3>
+                <div style="color: var(--text-secondary); font-size: 0.9rem;" id="out-of-text">(Out of 100)</div>
+            </div>
+            <div class="stat-box st-correct">
+                <h3 id="res-correct">0</h3>
+                <div>Correct</div>
+            </div>
+            <div class="stat-box st-wrong">
+                <h3 id="res-wrong">0</h3>
+                <div>Incorrect</div>
+            </div>
+        </div>
+        
+        <p style="font-size: 1.1rem; color: var(--text-secondary); margin-bottom: 25px;">Unattempted Questions: <strong id="res-unattempted" style="color: #fff;">0</strong></p>
+        
+        <div style="display: flex; gap: 15px; justify-content: center; flex-wrap: wrap;" id="post-exam-actions">
+            <button class="btn btn-save" onclick="showDetailedReview()">View Detailed Review</button>
+            <button class="btn btn-prev" onclick="location.reload()">Restart Quiz</button>
+        </div>
+        
+        <!-- 3-Section Tabbed Review -->
+        <div id="detailed-review-section">
+            <h2 style="margin-bottom: 20px; border-bottom: 1px solid var(--border-color); padding-bottom: 10px;">Test Review</h2>
+            
+            <div class="review-tabs">
+                <button class="tab-btn" data-tab="correct" onclick="switchTab('correct')">Correct (<span id="tab-count-correct">0</span>)</button>
+                <button class="tab-btn" data-tab="wrong" onclick="switchTab('wrong')">Incorrect (<span id="tab-count-wrong">0</span>)</button>
+                <button class="tab-btn" data-tab="unattempted" onclick="switchTab('unattempted')">Unattempted (<span id="tab-count-unattempted">0</span>)</button>
+            </div>
+            
+            <div id="review-content-correct" class="tab-content"></div>
+            <div id="review-content-wrong" class="tab-content"></div>
+            <div id="review-content-unattempted" class="tab-content"></div>
+        </div>
+        
+    </div>
+</div>
+
+<script>
+
+const baseQuizData = [
+    // ================= 16 ELECTROLYSIS MCQS (Q1 - Q16) =================
+    // Block 1 (0, 1, 2, 3)
+    // 1 (a: 0)
+    {
+        qE: "What is the chemical reaction carried out by passing an electric current through an electrolyte solution called?",
+        qT: "மின்பகுளிக் கரைசலின் வழியே மின்சாரத்தைச் செலுத்தி நிகழ்த்தப்படும் வேதிவினை எவ்வாறு அழைக்கப்படுகிறது?",
+        oE: ["Electrolysis", "Calcination", "Roasting", "Smelting"],
+        oT: ["மின்னாற்பகுத்தல்", "காற்றில்லா வறுத்தல்", "வறுத்தல்", "உருக்குதல்"],
+        a: 0,
+        exp: "Electrolysis is the process in which ions of an electrolyte undergo chemical changes at respective electrodes when electric current is passed."
+    },
+    // 2 (a: 1)
+    {
+        qE: "According to Faraday's First Law of Electrolysis, the mass of substance liberated at an electrode is directly proportional to what?",
+        qT: "ஃபாரடேயின் முதல் மின்னாற்பகுத்தல் விதியின்படி, மின்வாயில் விடுபடும் பொருளின் நிறை எதற்கு நேர்விகிதத்தில் இருக்கும்?",
+        oE: ["Resistance of the electrolyte", "Quantity of electricity passed", "Temperature of the solution", "Volume of the container"],
+        oT: ["மின்பகுளியின் மின்தடை", "செலுத்தப்படும் மின்சாரத்தின் அளவு", "கரைசலின் வெப்பநிலை", "கலனின் கன அளவு"],
+        a: 1,
+        exp: "Faraday's First Law states that the mass (m) liberated at the electrodes is directly proportional to the quantity of electricity (Q) passed."
+    },
+    // 3 (a: 2)
+    {
+        qE: "What is the quantity of electricity required to liberate one gram equivalent of a substance, known as 1 Faraday?",
+        qT: "ஒரு கிராம் சமான நிறை கொண்ட பொருளை விடுவிக்கத் தேவைப்படும் மின்சார அளவான 1 ஃபாரடே எத்தனை கூலூம்களுக்குச் சமம்?",
+        oE: ["6,023 coulombs", "9,649.5 coulombs", "96,495 coulombs", "1,602 coulombs"],
+        oT: ["6,023 கூலூம்", "9,649.5 கூலூம்", "96,495 கூலூம்", "1,602 கூலூம்"],
+        a: 2,
+        exp: "1 Faraday = 96,495 coulombs = charge carried by 1 mole of electrons."
+    },
+    // 4 (a: 3)
+    {
+        qE: "What is the SI unit of electrical current?",
+        qT: "மின்னோட்டத்தின் SI அலகு என்ன?",
+        oE: ["Coulomb", "Ohm", "Volt", "Ampere"],
+        oT: ["கூலூம்", "ஓம்", "வோல்ட்", "ஆம்பியர்"],
+        a: 3,
+        exp: "The SI unit of electrical current is Ampere, while the unit of quantity of electricity (charge) is Coulomb."
+    },
+
+    // Block 2 (2, 0, 3, 1)
+    // 5 (a: 2)
+    {
+        qE: "According to Ohm's Law at constant temperature, the current flowing through a conductor is inversely proportional to what?",
+        qT: "மாறா வெப்பநிலையில் ஓம் விதியின்படி, ஒரு கடத்தியின் வழியே பாயும் மின்னோட்டம் எதற்கு எதிர்விகிதத்தில் இருக்கும்?",
+        oE: ["Potential difference", "Length of the wire", "Resistance of the conductor", "Area of cross-section"],
+        oT: ["மின்னழுத்த வேறுபாடு", "கம்பியின் நீளம்", "கடத்தியின் மின்தடை", "குறுக்குவெட்டுப் பரப்பு"],
+        a: 2,
+        exp: "Ohm's Law states that at constant temperature, current is directly proportional to potential difference (V) and inversely proportional to resistance (R)."
+    },
+    // 6 (a: 0)
+    {
+        qE: "What is the unit of specific resistance (resistivity)?",
+        qT: "தன் மின்தடையின் (மின்தடை எண்) அலகு என்ன?",
+        oE: ["Ohm.m", "Ohm", "Ohm^-1 m^-1", "Siemen"],
+        oT: ["ஓம்.மீ", "ஓம்", "ஓம்^-1 மீ^-1", "சீமன்"],
+        a: 0,
+        exp: "The unit of resistivity (specific resistance) is Ohm-metre (Ohm.m)."
+    },
+    // 7 (a: 3)
+    {
+        qE: "What is the reciprocal of specific resistance called?",
+        qT: "தன் மின்தடையின் தலைகீழி எவ்வாறு அழைக்கப்படுகிறது?",
+        oE: ["Resistance", "Molarity", "Cell constant", "Specific conductance"],
+        oT: ["மின்தடை", "மோலாரிட்டி", "மின்கல மாறிலி", "தன் மின்கடத்துத்திறன்"],
+        a: 3,
+        exp: "The reciprocal of specific resistance is called specific conductance (or specific conductivity), measured in Ohm^-1 m^-1 or S m^-1."
+    },
+    // 8 (a: 1)
+    {
+        qE: "For which type of electrolyte, such as NaCl, is equivalent conductance equal to molar conductance?",
+        qT: "NaCl போன்ற எந்த வகை மின்பகுளிக்கு சமான கடத்துத்திறன் மோலார் கடத்துத்திறனுக்குச் சமமாக இருக்கும்?",
+        oE: ["1:2 electrolyte", "1:1 electrolyte", "2:1 electrolyte", "2:3 electrolyte"],
+        oT: ["1:2 மின்பகுளி", "1:1 மின்பகுளி", "2:1 மின்பகுளி", "2:3 மின்பகுளி"],
+        a: 1,
+        exp: "For 1:1 electrolytes like NaCl, equivalent conductance is equal to molar conductance."
+    },
+
+    // Block 3 (1, 3, 0, 2)
+    // 9 (a: 1)
+    {
+        qE: "Which law states that at infinite dilution, each ion migrates independently and contributes a definite value to the total equivalent conductance?",
+        qT: "முடிவிலா நீர்த்தலில் ஒவ்வொரு அயனியும் தனித்து இயங்கி மொத்த சமான கடத்துத்திறனுக்கு குறிப்பிட்ட மதிப்பை வழங்குகிறது எனக் கூறும் விதி எது?",
+        oE: ["Ohm's Law", "Kohlrausch's Law", "Faraday's First Law", "Faraday's Second Law"],
+        oT: ["ஓம் விதி", "கோல்ராஷ் விதி", "ஃபாரடேயின் முதல் விதி", "ஃபாரடேயின் இரண்டாம் விதி"],
+        a: 1,
+        exp: "Kohlrausch's Law describes independent migration of ions at infinite dilution where ionisation of all electrolytes is complete."
+    },
+    // 10 (a: 3)
+    {
+        qE: "Which Italian scientist invented the electrochemical battery consisting of alternating copper and zinc discs separated by paper in a salt solution?",
+        qT: "உப்புக் கரைசலில் காகிதத்தால் பிரிக்கப்பட்ட தாமிரம் மற்றும் துத்தநாகத் தகடுகளைக் கொண்ட மின்வேதி மின்கலனைக் கண்டுபிடித்த இத்தாலிய விஞ்ஞானி யார்?",
+        oE: ["Michael Faraday", "Georg Ohm", "Friedrich Kohlrausch", "Alessandro Volta"],
+        oT: ["மைக்கேல் ஃபாரடே", "ஜார்ஜ் ஓம்", "பிரீட்ரிக் கோல்ராஷ்", "அலெஸாண்ட்ரோ வோல்டா"],
+        a: 3,
+        exp: "Following Luigi Galvani's frog experiment, Alessandro Volta invented the electrochemical battery (voltaic pile)."
+    },
+    // 11 (a: 0)
+    {
+        qE: "Cells from which electrical energy is derived by irreversible chemical actions, such as a Daniel cell, are called what?",
+        qT: "டேனியல் மின்கலன் போன்று மீளா வேதிவினைகள் மூலம் மின்னாற்றலைத் தரும் மின்கலன்கள் எவ்வாறு அழைக்கப்படுகின்றன?",
+        oE: ["Primary cells", "Secondary cells", "Fuel cells", "Solar cells"],
+        oT: ["முதன்மை மின்கலன்கள்", "துணை மின்கலன்கள்", "எரிபொருள் மின்கலன்கள்", "சூரிய மின்கலன்கள்"],
+        a: 0,
+        exp: "Primary cells (e.g., Daniel cell) derive electrical energy from irreversible chemical reactions and cannot be recharged."
+    },
+    // 12 (a: 2)
+    {
+        qE: "Which of the following is an example of a rechargeable secondary cell?",
+        qT: "பின்வருவனவற்றில் மீண்டும் மின்னேற்றம் செய்யக்கூடிய துணை மின்கலனுக்கு உதாரணம் எது?",
+        oE: ["Daniel cell", "Voltaic cell", "Lead acid accumulator", "Dry cell"],
+        oT: ["டேனியல் மின்கலன்", "வோல்டாயிக் மின்கலன்", "காரீய அமில சேமிப்புக் கலன்", "உலர் மின்கலன்"],
+        a: 2,
+        exp: "Secondary cells like the Lead acid accumulator and alkali accumulator involve reversible reactions and are rechargeable."
+    },
+
+    // Block 4 (3, 2, 1, 0)
+    // 13 (a: 3)
+    {
+        qE: "In a Daniel cell, electrons flow externally from which electrode to which electrode?",
+        qT: "டேனியல் மின்கலனில், வெளிச்சுற்றில் எலக்ட்ரான்கள் எந்த மின்வாயிலிருந்து எந்த மின்வாய்க்குப் பாய்கின்றன?",
+        oE: ["Copper to Zinc", "Iron to Copper", "Lead to Zinc", "Zinc to Copper"],
+        oT: ["தாமிரத்திலிருந்து துத்தநாகத்திற்கு", "இரும்பிலிருந்து தாமிரத்திற்கு", "காரீயத்திலிருந்து துத்தநாகத்திற்கு", "துத்தநாகத்திலிருந்து தாமிரத்திற்கு"],
+        a: 3,
+        exp: "In a Daniel cell, electrons flow from the zinc anode through the external wire to the copper cathode."
+    },
+    // 14 (a: 2)
+    {
+        qE: "At which electrode does oxidation occur in an electrochemical cell?",
+        qT: "ஒரு மின்வேதி மின்கலனில் ஆக்சிஜனேற்றம் எந்த மின்வாயில் நிகழ்கிறது?",
+        oE: ["Cathode", "Salt bridge", "Anode", "Electrolyte"],
+        oT: ["கேத்தோடு", "உப்புப் பாலம்", "ஆனோடு", "மின்பகுளி"],
+        a: 2,
+        exp: "Oxidation occurs at the anode (negative terminal in galvanic cell diagrams), while reduction occurs at the cathode."
+    },
+    // 15 (a: 1)
+    {
+        qE: "What is the unit of conductance, which is the reciprocal of resistance?",
+        qT: "மின்தடையின் தலைகீழியான மின்கடத்துத்திறனின் (Conductance) அலகு என்ன?",
+        oE: ["Ohm.m", "Siemen (or Ohm^-1)", "Volt", "Coulomb"],
+        oT: ["ஓம்.மீ", "சீமன் (அல்லது ஓம்^-1)", "வோல்ட்", "கூலூம்"],
+        a: 1,
+        exp: "Conductance = 1/R, and its unit is Ohm^-1, mho, or Siemen."
+    },
+    // 16 (a: 0)
+    {
+        qE: "What is the charge of a single electron calculated from 1 Faraday divided by Avogadro's number?",
+        qT: "1 ஃபாரடே மதிப்பை அவகாட்ரோ எண்ணால் வகுத்துப் பெறப்படும் ஒரு எலக்ட்ரானின் மின்னூட்டம் எவ்வளவு?",
+        oE: ["1.602 × 10^-19 C", "6.023 × 10^23 C", "9.649 × 10^4 C", "1.0 × 10^-14 C"],
+        oT: ["1.602 × 10^-19 C", "6.023 × 10^23 C", "9.649 × 10^4 C", "1.0 × 10^-14 C"],
+        a: 0,
+        exp: "Charge of an electron = 96495 / (6.023 × 10^23) = 1.602 × 10^-19 Coulomb."
+    },
+
+    // ================= 20 METALLURGY, ORES & REFINING MCQS (Q17 - Q36) =================
+    // Block 5 (0, 2, 1, 3)
+    // 17 (a: 0)
+    {
+        qE: "What are the earthy impurities such as sand, clay, and rocks associated with ores collectively called?",
+        qT: "தாதுக்களுடன் கலந்துள்ள மணல், களிமண் மற்றும் பாறைகள் போன்ற மண் சார்ந்த மாசுக்கள் கூட்டாக எவ்வாறு அழைக்கப்படுகின்றன?",
+        oE: ["Gangue or matrix", "Flux", "Amalgam", "Allotrope"],
+        oT: ["கனிமக் கழிவு (Gangue)", "இளக்கி (Flux)", "ரசக்கலவை", "புறவேற்றுமை வடிவம்"],
+        a: 0,
+        exp: "Earthy impurities associated with ores are collectively known as gangue or matrix."
+    },
+    // 18 (a: 2)
+    {
+        qE: "From which mineral is aluminium profitably extracted, making it an ore of aluminium?",
+        qT: "அலுமினியத்தை லாபகரமாகப் பிரித்தெடுக்கப் பயன்படும் அலுமினியத்தின் முக்கியத் தாது எது?",
+        oE: ["Clay", "Haematite", "Bauxite", "Cinnabar"],
+        oT: ["களிமண்", "ஹேமடைட்", "பாக்சைட்", "சின்னபார்"],
+        a: 2,
+        exp: "Both clay and bauxite are minerals of aluminium, but aluminium is profitably extracted only from bauxite (Al2O3·2H2O), making bauxite its ore."
+    },
+    // 19 (a: 1)
+    {
+        qE: "Cinnabar is the principal ore of which metal?",
+        qT: "சின்னபார் (Cinnabar) என்பது எந்த உலோகத்தின் முக்கியத் தாது ஆகும்?",
+        oE: ["Lead", "Mercury", "Silver", "Tin"],
+        oT: ["காரீயம்", "பாதரசம்", "வெள்ளி", "தகரம்"],
+        a: 1,
+        exp: "Cinnabar (HgS) is the chief ore of Mercury (Hg)."
+    },
+    // 20 (a: 3)
+    {
+        qE: "Galena (PbS) is the important ore of which metal?",
+        qT: "கலீனா (PbS) என்பது எந்த உலோகத்தின் முக்கியத் தாது ஆகும்?",
+        oE: ["Zinc", "Copper", "Iron", "Lead"],
+        oT: ["துத்தநாகம்", "தாமிரம்", "இரும்பு", "காரீயம்"],
+        a: 3,
+        exp: "Galena (PbS), along with Anglesite (PbSO4) and Cerussite (PbCO3), is an ore of Lead."
+    },
+
+    // Block 6 (1, 0, 3, 2)
+    // 21 (a: 1)
+    {
+        qE: "Pitch blende and Carnotite are important ores of which radioactive metal?",
+        qT: "பிட்ச் பிளெண்ட் மற்றும் கார்னோடைட் ஆகியவை எந்தக் கதிரியக்க உலோகத்தின் முக்கியத் தாதுக்கள்?",
+        oE: ["Thorium", "Uranium", "Cobalt", "Bismuth"],
+        oT: ["தோரியம்", "யுரேனியம்", "கோபால்ட்", "பிஸ்மத்"],
+        a: 1,
+        exp: "Carnotite and pitch blende are important ores of Uranium (U)."
+    },
+    // 22 (a: 0)
+    {
+        qE: "Cassiterite (Tin stone, SnO2) is the ore of which metal?",
+        qT: "காசிடரைட் (SnO2) என்பது எந்த உலோகத்தின் தாது ஆகும்?",
+        oE: ["Tin", "Zinc", "Silver", "Antimony"],
+        oT: ["தகரம் (Tin)", "துத்தநாகம்", "வெள்ளி", "ஆன்டிமனி"],
+        a: 0,
+        exp: "Cassiterite (SnO2) is the chief ore of Tin."
+    },
+    // 23 (a: 3)
+    {
+        qE: "Calamine (ZnCO3) and Zinc blende (ZnS) are ores of which metal?",
+        qT: "காலமைன் (ZnCO3) மற்றும் ஜிங்க் பிளெண்ட் (ZnS) ஆகியவை எந்த உலோகத்தின் தாதுக்கள்?",
+        oE: ["Iron", "Copper", "Lead", "Zinc"],
+        oT: ["இரும்பு", "தாமிரம்", "காரீயம்", "துத்தநாகம்"],
+        a: 3,
+        exp: "Zinc blende (Sphalerite, ZnS), Calamine (ZnCO3), and Zincite (ZnO) are ores of Zinc."
+    },
+    // 24 (a: 2)
+    {
+        qE: "Stibnite is the ore of which element?",
+        qT: "ஸ்டிப்னைட் (Stibnite) என்பது எந்தத் தனிமத்தின் தாது ஆகும்?",
+        oE: ["Cadmium", "Barium", "Antimony", "Strontium"],
+        oT: ["காட்மியம்", "பேரியம்", "ஆன்டிமனி", "ஸ்ட்ரான்ஷியம்"],
+        a: 2,
+        exp: "Stibnite is the ore of Antimony (Sb), while Greenockite is for Cadmium and Barytes is for Barium."
+    },
+
+    // Block 7 (3, 1, 2, 0)
+    // 25 (a: 3)
+    {
+        qE: "Malachite and Azurite are important ores of which metal?",
+        qT: "மலகைட் மற்றும் அசுரைட் ஆகியவை எந்த உலோகத்தின் முக்கியத் தாதுக்கள்?",
+        oE: ["Iron", "Silver", "Aluminium", "Copper"],
+        oT: ["இரும்பு", "வெள்ளி", "அலுமினியம்", "தாமிரம்"],
+        a: 3,
+        exp: "Copper pyrite, Copper glance, Cuprite, Malachite, and Azurite are ores of Copper."
+    },
+    // 26 (a: 1)
+    {
+        qE: "What is the chemical formula of Haematite, a major ore of iron?",
+        qT: "இரும்பின் முக்கியத் தாதுவான ஹேமடைட்டின் வேதியியல் வாய்ப்பாடு என்ன?",
+        oE: ["Fe3O4", "Fe2O3", "FeCO3", "FeS2"],
+        oT: ["Fe3O4", "Fe2O3", "FeCO3", "FeS2"],
+        a: 1,
+        exp: "Haematite is Fe2O3, Magnetite is Fe3O4, Siderite is FeCO3, and Iron pyrite is FeS2."
+    },
+    // 27 (a: 2)
+    {
+        qE: "Which concentration method is specifically used for removing gangue from sulphide ores?",
+        qT: "சல்பைடு தாதுக்களில் இருந்து கனிமக் கழிவை நீக்கப் பிரத்யேகமாகப் பயன்படுத்தப்படும் அடர்ப்பித்தல் முறை எது?",
+        oE: ["Hydraulic washing", "Electromagnetic separation", "Froth flotation process", "Zone refining"],
+        oT: ["நீரால் கழுவுதல்", "மின்காந்தப் பிரிப்பு முறை", "நுரை மிதப்பு முறை", "புலத் தூய்மையாக்கல்"],
+        a: 2,
+        exp: "Froth flotation is used for sulphide ores, using collectors (pine oils, xanthates) and froth stabilisers (cresols, aniline)."
+    },
+    // 28 (a: 0)
+    {
+        qE: "In the froth flotation process, substances like cresols and aniline are added to perform what role?",
+        qT: "நுரை மிதப்பு முறையில் கிரெசால்கள் மற்றும் அனிலின் போன்ற பொருட்கள் எந்தப் பணிக்காகச் சேர்க்கப்படுகின்றன?",
+        oE: ["Stabilise the froth", "Dissolve the ore", "Attract magnetic particles", "Reduce the melting point"],
+        oT: ["நுரையை நிலைப்படுத்த", "தாதுவைக் கரைக்க", "காந்தத் துகள்களை ஈர்க்க", "உருகுநிலையைக் குறைக்க"],
+        a: 0,
+        exp: "Pine oils, fatty acids, and xanthates act as collectors, while cresols and aniline act as froth stabilisers."
+    },
+
+    // Block 8 (2, 3, 0, 1)
+    // 29 (a: 2)
+    {
+        qE: "Which concentration method relies on differences in the magnetic properties of the ore and gangue?",
+        qT: "தாது மற்றும் கனிமக் கழிவின் காந்தப் பண்புகளின் வேறுபாட்டை அடிப்படையாகக் கொண்ட அடர்ப்பித்தல் முறை எது?",
+        oE: ["Gravity separation", "Froth flotation", "Electromagnetic separation", "Distillation"],
+        oT: ["புவியீர்ப்புப் பிரிப்பு", "நுரை மிதப்பு முறை", "மின்காந்தப் பிரிப்பு முறை", "காய்ச்சி வடித்தல்"],
+        a: 2,
+        exp: "Electromagnetic separation is used when either the ore or gangue is attracted by a magnetic field (e.g., extraction of iron)."
+    },
+    // 30 (a: 3)
+    {
+        qE: "What is the process of heating an ore in excess of air at a temperature below its melting point called?",
+        qT: "தாதுவை அதன் உருகுநிலைக்குக் கீழே அதிகப்படியான காற்றில் வெப்பப்படுத்தும் செயல்முறை எவ்வாறு அழைக்கப்படுகிறது?",
+        oE: ["Calcination", "Smelting", "Liquation", "Roasting"],
+        oT: ["காற்றில்லா வறுத்தல்", "உருக்குதல்", "உருக்கிப் பிரித்தல்", "வறுத்தல் (Roasting)"],
+        a: 3,
+        exp: "Roasting heats sulphide ores in excess of air below their melting point to convert them into metal oxides."
+    },
+    // 31 (a: 0)
+    {
+        qE: "Calcination—heating an ore at high temperature in the absence of air—is performed for which types of ores?",
+        qT: "காற்றில்லாத சூழலில் அதிக வெப்பநிலையில் வெப்பப்படுத்தும் காற்றில்லா வறுத்தல் (Calcination) எந்த வகை தாதுக்களுக்குச் செய்யப்படுகிறது?",
+        oE: ["Hydroxide or carbonate ores", "Sulphide ores only", "Chloride ores only", "Noble metal ores"],
+        oT: ["ஹைட்ராக்சைடு அல்லது கார்பனேட் தாதுக்கள்", "சல்பைடு தாதுக்கள் மட்டும்", "குளோரைடு தாதுக்கள் மட்டும்", "உயரிய உலோகத் தாதுக்கள்"],
+        a: 0,
+        exp: "Calcination is done for hydroxide or carbonate ores in the absence of air."
+    },
+    // 32 (a: 1)
+    {
+        qE: "Which purification method is best suited for metals with low boiling points such as zinc and mercury?",
+        qT: "துத்தநாகம் மற்றும் பாதரசம் போன்ற குறைந்த கொதிநிலை கொண்ட உலோகங்களைத் தூய்மைப்படுத்த மிகச்சிறந்த முறை எது?",
+        oE: ["Liquation", "Distillation", "Zone refining", "Electromagnetic separation"],
+        oT: ["உருக்கிப் பிரித்தல்", "காய்ச்சி வடித்தல்", "புலத் தூய்மையாக்கல்", "மின்காந்தப் பிரிப்பு"],
+        a: 1,
+        exp: "Distillation evaporates impure low-boiling-point metals like zinc and mercury to obtain pure metal as distillate."
+    },
+
+    // Block 9 (0, 3, 2, 1)
+    // 33 (a: 0)
+    {
+        qE: "Which purification method separates a low-melting-point metal like tin by making it flow down a sloping surface?",
+        qT: "தகரம் போன்ற குறைந்த உருகுநிலை கொண்ட உலோகத்தை சாய்வான தளத்தில் ஓடச் செய்து பிரிக்கும் தூய்மைப்படுத்தும் முறை எது?",
+        oE: ["Liquation", "Distillation", "Zone refining", "Vapour phase refining"],
+        oT: ["உருக்கிப் பிரித்தல் (Liquation)", "காய்ச்சி வடித்தல்", "புலத் தூய்மையாக்கல்", "ஆவி நிலைத் தூய்மையாக்கல்"],
+        a: 0,
+        exp: "Liquation separates low-melting-point metals like tin from higher-melting impurities on a sloping hearth."
+    },
+    // 34 (a: 3)
+    {
+        qE: "Which refining method is used to obtain semiconductors like silicon and germanium with very high purity?",
+        qT: "சிலிக்கான் மற்றும் ஜெர்மானியம் போன்ற குறைக்கடத்திகளை மிக உயர்ந்த தூய்மையுடன் பெறப் பயன்படும் முறை எது?",
+        oE: ["Distillation", "Liquation", "Roasting", "Zone refining"],
+        oT: ["காய்ச்சி வடித்தல்", "உருக்கிப் பிரித்தல்", "வறுத்தல்", "புலத் தூய்மையாக்கல் (Zone refining)"],
+        a: 3,
+        exp: "Zone refining (also called zone melting or floating zone process) produces ultra-pure silicon and germanium."
+    },
+    // 35 (a: 2)
+    {
+        qE: "In electrolytic refining of metals, the impure metal is made to act as which electrode?",
+        qT: "உலோகங்களின் மின்னாற்பகுப்புத் தூய்மையாக்கலில் தூய்மையற்ற உலோகம் எந்த மின்வாயாகச் செயல்படுகிறது?",
+        oE: ["Cathode", "Salt bridge", "Anode", "Flux"],
+        oT: ["கேத்தோடு", "உப்புப் பாலம்", "ஆனோடு", "இளக்கி"],
+        a: 2,
+        exp: "In electrolytic refining, the impure metal acts as the anode, pure metal strip acts as the cathode, and less basic impurities settle as anode mud."
+    },
+    // 36 (a: 1)
+    {
+        qE: "By which method are metals of high reactivity extracted from their molten ores?",
+        qT: "அதிக வினைத்திறன் கொண்ட உலோகங்கள் அவற்றின் உருகிய தாதுக்களிலிருந்து எந்த முறையில் பிரித்தெடுக்கப்படுகின்றன?",
+        oE: ["Roasting", "Electrolysis of molten ore", "Calcination", "Froth flotation"],
+        oT: ["வறுத்தல்", "உருகிய தாதுவின் மின்னாற்பகுத்தல்", "காற்றில்லா வறுத்தல்", "நுரை மிதப்பு முறை"],
+        a: 1,
+        exp: "Metals of high reactivity are extracted directly by electrolysis of their molten ores."
+    },
+
+    // ================= 16 ALLOYS, CATALYSTS & COMMON NAMES MCQS (Q37 - Q52) =================
+    // Block 10 (1, 2, 0, 3)
+    // 37 (a: 1)
+    {
+        qE: "Brass is an alloy of which two metals?",
+        qT: "பித்தளை (Brass) எந்த இரு உலோகங்களின் உலோகக் கலவையாகும்?",
+        oE: ["Copper and Tin", "Copper and Zinc", "Lead and Tin", "Copper and Aluminium"],
+        oT: ["தாமிரம் மற்றும் தகரம்", "தாமிரம் மற்றும் துத்தநாகம்", "காரீயம் மற்றும் தகரம்", "தாமிரம் மற்றும் அலுமினியம்"],
+        a: 1,
+        exp: "Brass is composed of Cu (70%) + Zn (30%), whereas Bronze is Cu (90%) + Sn (10%)."
+    },
+    // 38 (a: 2)
+    {
+        qE: "What is the composition of German Silver?",
+        qT: "ஜெர்மன் சில்வர் என்ற உலோகக் கலவையின் இயைபு என்ன?",
+        oE: ["Cu + Ag + Zn", "Ag + Ni + Sn", "Cu + Zn + Ni", "Fe + Cr + Ni"],
+        oT: ["Cu + Ag + Zn", "Ag + Ni + Sn", "Cu + Zn + Ni", "Fe + Cr + Ni"],
+        a: 2,
+        exp: "German silver contains no silver at all; its composition is Cu (60%) + Zn (20%) + Ni (20%)."
+    },
+    // 39 (a: 0)
+    {
+        qE: "Which alloy composed of Cu (90%) + Al (10%) is used for making cheap ornaments?",
+        qT: "மலிவான ஆபரணங்கள் செய்யப் பயன்படும் Cu (90%) + Al (10%) கொண்ட உலோகக் கலவை எது?",
+        oE: ["Rolled gold", "Bell metal", "Gun metal", "Rose metal"],
+        oT: ["ரோல்டு கோல்டு", "மணி உலோகம்", "துப்பாக்கி உலோகம்", "ரோஸ் உலோகம்"],
+        a: 0,
+        exp: "Rolled gold is composed of Cu (90%) + Al (10%) and is used in making cheap ornaments."
+    },
+    // 40 (a: 3)
+    {
+        qE: "Which alloy containing Bismuth (50%), Lead (28%), and Tin (22%) is used for making automatic fuses?",
+        qT: "தானியங்கி மின்உருகி (Fuse) தயாரிக்கப் பயன்படும் பிஸ்மத், காரீயம் மற்றும் தகரம் கொண்ட உலோகக் கலவை எது?",
+        oE: ["Duralumin", "Delta metal", "Munz metal", "Rose metal"],
+        oT: ["டியூராலுமின்", "டெல்டா உலோகம்", "முன்ஸ் உலோகம்", "ரோஸ் உலோகம்"],
+        a: 3,
+        exp: "Rose metal (Bi 50% + Pb 28% + Sn 22%) is used for making automatic fuses."
+    },
+
+    // Block 11 (2, 0, 1, 3)
+    // 41 (a: 2)
+    {
+        qE: "Solder, an alloy with a lower melting point than its component metals, is made of which two metals?",
+        qT: "அதன் கூறு உலோகங்களை விடக் குறைந்த உருகுநிலை கொண்ட பற்றவைப்பு உலோகம் (Solder) எந்த இரு உலோகங்களால் ஆனது?",
+        oE: ["Copper and Zinc", "Iron and Nickel", "Lead and Tin", "Aluminium and Magnesium"],
+        oT: ["தாமிரம் மற்றும் துத்தநாகம்", "இரும்பு மற்றும் நிக்கல்", "காரீயம் மற்றும் தகரம்", "அலுமினியம் மற்றும் மெக்னீசியம்"],
+        a: 2,
+        exp: "Solder is an alloy of lead and tin with a lower melting point than either pure metal."
+    },
+    // 42 (a: 0)
+    {
+        qE: "What is an alloy in which one of the component metals is mercury called?",
+        qT: "கூறு உலோகங்களில் ஒன்றாகப் பாதரசம் உள்ள உலோகக் கலவை எவ்வாறு அழைக்கப்படுகிறது?",
+        oE: ["Amalgam", "Allotrope", "Gangue", "Metalloid"],
+        oT: ["ரசக்கலவை (Amalgam)", "புறவேற்றுமை வடிவம்", "கனிமக் கழிவு", "உலோகப்போலி"],
+        a: 0,
+        exp: "When a metal is alloyed with mercury, the resulting alloy is called an amalgam."
+    },
+    // 43 (a: 1)
+    {
+        qE: "Which catalyst is used in the synthesis of Ammonia by Haber's process?",
+        qT: "ஹேபர் முறையில் அம்மோனியா தயாரிப்பில் பயன்படுத்தப்படும் வினையூக்கி எது?",
+        oE: ["Zeolites", "Iron", "Cupric chloride", "Vanadium oxide"],
+        oT: ["ஜியோலைட்டுகள்", "இரும்பு", "குப்ரிக் குளோரைடு", "வனேடியம் ஆக்சைடு"],
+        a: 1,
+        exp: "Iron (Fe + Mo) is used as the catalyst in the synthesis of Ammonia (NH3)."
+    },
+    // 44 (a: 3)
+    {
+        qE: "Which catalyst is used in the hydrogenation of unsaturated hydrocarbons and synthesis of vanaspati ghee?",
+        qT: "நிறைவுறா ஹைட்ரோகார்பன்களின் ஹைட்ரஜனேற்றம் மற்றும் வனஸ்பதி நெய் தயாரிப்பில் பயன்படும் வினையூக்கி எது?",
+        oE: ["Iron", "Aluminium chloride", "Zeolites", "Nickel or Palladium"],
+        oT: ["இரும்பு", "அலுமினியம் குளோரைடு", "ஜியோலைட்டுகள்", "நிக்கல் அல்லது பலேடியம்"],
+        a: 3,
+        exp: "Nickel, platinum, or palladium (Ni or Pd) is used in hydrogenation and vanaspati ghee synthesis."
+    },
+
+    // Block 12 (3, 0, 2, 1)
+    // 45 (a: 3)
+    {
+        qE: "Which catalyst is used in the cracking of petroleum?",
+        qT: "பெட்ரோலியம் சிதைவாக்கலில் (Cracking) பயன்படுத்தப்படும் வினையூக்கி எது?",
+        oE: ["Iron", "Copper chloride", "Platinum", "Zeolites"],
+        oT: ["இரும்பு", "தாமிர குளோரைடு", "பிளாட்டினம்", "ஜியோலைட்டுகள்"],
+        a: 3,
+        exp: "Zeolites are used as catalysts in the cracking of petroleum."
+    },
+    // 46 (a: 0)
+    {
+        qE: "What is the common name of Copper sulphate pentahydrate (CuSO4·5H2O)?",
+        qT: "தாமிர சல்பேட் பென்டாஹைட்ரேட்டின் (CuSO4·5H2O) பொதுப் பெயர் என்ன?",
+        oE: ["Blue vitriol", "Green vitriol", "White vitriol", "Oil of vitriol"],
+        oT: ["நீல விட்ரியால்", "பச்சை விட்ரியால்", "வெள்ளை விட்ரியால்", "விட்ரியால் எண்ணெய்"],
+        a: 0,
+        exp: "CuSO4·5H2O is Blue vitriol, FeSO4·7H2O is Green vitriol, ZnSO4·7H2O is White vitriol, and Conc. H2SO4 is Oil of vitriol."
+    },
+    // 47 (a: 2)
+    {
+        qE: "What is the chemical composition of 'Aqua Regia'?",
+        qT: "'ராஜ திராவகம்' (Aqua Regia) என்பதன் வேதியியல் கலவை என்ன?",
+        oE: ["H2SO4 + HNO3", "HCl + H2SO4", "3HCl + HNO3", "2HNO3 + HCl"],
+        oT: ["H2SO4 + HNO3", "HCl + H2SO4", "3HCl + HNO3", "2HNO3 + HCl"],
+        a: 2,
+        exp: "Aqua Regia is a 3:1 mixture of concentrated hydrochloric acid and concentrated nitric acid (3HCl + HNO3)."
+    },
+    // 48 (a: 1)
+    {
+        qE: "What is the chemical name of 'Laughing gas' (N2O)?",
+        qT: "'சிரிப்பூட்டும் வாயு' (N2O) என்பதன் வேதியியல் பெயர் என்ன?",
+        oE: ["Nitric oxide", "Nitrous oxide", "Nitrogen dioxide", "Ammonia"],
+        oT: ["நைட்ரிக் ஆக்சைடு", "நைட்ரஸ் ஆக்சைடு", "நைட்ரஜன் டை ஆக்சைடு", "அம்மோனியா"],
+        a: 1,
+        exp: "Nitrous oxide (N2O) is commonly called Laughing gas and is used in surgery."
+    },
+
+    // Block 13 (0, 1, 3, 2)
+    // 49 (a: 0)
+    {
+        qE: "What is the common name of solid carbon dioxide (CO2)?",
+        qT: "திண்ம கார்பன் டை ஆக்சைடின் (CO2) பொதுப் பெயர் என்ன?",
+        oE: ["Dry ice", "Marsh gas", "Quicklime", "Quartz"],
+        oT: ["உலர் பனிக்கட்டி", "சதுப்பு நில வாயு", "சுட்ட சுண்ணாம்பு", "குவார்ட்ஸ்"],
+        a: 0,
+        exp: "Solid carbon dioxide (CO2) is known as Dry ice."
+    },
+    // 50 (a: 1)
+    {
+        qE: "What is the common name of Calcium oxide (CaO)?",
+        qT: "கால்சியம் ஆக்சைடின் (CaO) பொதுப் பெயர் என்ன?",
+        oE: ["Slaked lime", "Quicklime", "Limestone", "Gypsum"],
+        oT: ["நீர்த்த சுண்ணாம்பு", "சுட்ட சுண்ணாம்பு", "சுண்ணாம்புக்கல்", "ஜிப்சம்"],
+        a: 1,
+        exp: "CaO is Quicklime, Ca(OH)2 is Slaked lime, CaCO3 is Limestone, and CaSO4·2H2O is Gypsum."
+    },
+    // 51 (a: 3)
+    {
+        qE: "What is the chemical name of 'Mohr's salt'?",
+        qT: "'மோர் உப்பு' (Mohr's salt) என்பதன் வேதியியல் பெயர் என்ன?",
+        oE: ["Potassium aluminium sulphate", "Sodium carbonate decahydrate", "Calcium sulphate dihydrate", "Ferrous ammonium sulphate"],
+        oT: ["பொட்டாசியம் அலுமினியம் சல்பேட்", "சோடியம் கார்பனேட் டெகாஹைட்ரேட்", "கால்சியம் சல்பேட் டைஹைட்ரேட்", "ஃபெரஸ் அம்மோனியம் சல்பேட்"],
+        a: 3,
+        exp: "Mohr's salt is Ferrous ammonium sulphate."
+    },
+    // 52 (a: 2)
+    {
+        qE: "What is the common name of Trichloromethane (CHCl3)?",
+        qT: "டிரைகுளோரோமீத்தேனின் (CHCl3) பொதுப் பெயர் என்ன?",
+        oE: ["Wood spirit", "Marsh gas", "Chloroform", "Muriatic acid"],
+        oT: ["மர ஆல்கஹால்", "சதுப்பு நில வாயு", "குளோரோஃபார்ம்", "முரியாட்டிக் அமிலம்"],
+        a: 2,
+        exp: "CHCl3 (Trichloromethane) is Chloroform, CH3OH is Wood spirit, CH4 is Marsh gas, and HCl is Muriatic acid."
+    },
+
+    // ================= 28 METALS, NON-METALS, GASES & COMPOUNDS MCQS (Q53 - Q80) =================
+    // Block 14 (1, 3, 2, 0)
+    // 53 (a: 1)
+    {
+        qE: "Which is the most ductile metal, from 1 mg of which a 200 m long wire can be drawn?",
+        qT: "1 மி.கி எடையிலிருந்து 200 மீ நீளக் கம்பியை இழுக்கக்கூடிய, அதிக கம்பியாக நீளும் தன்மை கொண்ட உலோகம் எது?",
+        oE: ["Silver", "Gold", "Copper", "Aluminium"],
+        oT: ["வெள்ளி", "தங்கம்", "தாமிரம்", "அலுமினியம்"],
+        a: 1,
+        exp: "Gold is the most ductile metal; from 1 mg of gold, a 200 m long wire can be drawn."
+    },
+    // 54 (a: 3)
+    {
+        qE: "Which metal is called a 'strategic metal' due to its vital importance to national defense, energy, and industry?",
+        qT: "தேசிய பாதுகாப்பு, எரிசக்தி மற்றும் தொழில்துறைக்கு மிக முக்கியமானதால் 'மூலோபாய உலோகம்' என்று அழைக்கப்படும் உலோகம் எது?",
+        oE: ["Tungsten", "Osmium", "Gallium", "Titanium"],
+        oT: ["டங்ஸ்டன்", "ஆஸ்மியம்", "காலியம்", "டைட்டானியம்"],
+        a: 3,
+        exp: "Titanium (Ti) is called a strategic metal."
+    },
+    // 55 (a: 2)
+    {
+        qE: "Which metal has the highest melting point of over 3300°C?",
+        qT: "3300°C-க்கும் அதிகமான மிக உயர்ந்த உருகுநிலையைக் கொண்ட உலோகம் எது?",
+        oE: ["Iron", "Platinum", "Tungsten", "Osmium"],
+        oT: ["இரும்பு", "பிளாட்டினம்", "டங்ஸ்டன்", "ஆஸ்மியம்"],
+        a: 2,
+        exp: "Tungsten has the highest melting point among metals, exceeding 3300°C."
+    },
+    // 56 (a: 0)
+    {
+        qE: "Which metal has a melting point of 29.8°C, low enough to melt in the palm of a human hand?",
+        qT: "29.8°C உருகுநிலையைக் கொண்டிருப்பதால் மனித உடலின் வெப்பத்திலேயே உருகக்கூடிய உலோகம் எது?",
+        oE: ["Gallium", "Lithium", "Sodium", "Lead"],
+        oT: ["காலியம்", "லித்தியம்", "சோடியம்", "காரீயம்"],
+        a: 0,
+        exp: "Gallium melts at 29.8°C, so human body temperature is enough to melt it."
+    },
+
+    // Block 15 (2, 1, 0, 3)
+    // 57 (a: 2)
+    {
+        qE: "Which was the first metal used by man?",
+        qT: "மனிதனால் முதன்முதலில் பயன்படுத்தப்பட்ட உலோகம் எது?",
+        oE: ["Iron", "Gold", "Copper", "Bronze"],
+        oT: ["இரும்பு", "தங்கம்", "தாமிரம்", "வெண்கலம்"],
+        a: 2,
+        exp: "Copper (Cu) was the first metal used by man."
+    },
+    // 58 (a: 1)
+    {
+        qE: "Why are sodium and potassium stored immersed in kerosene oil?",
+        qT: "சோடியம் மற்றும் பொட்டாசியம் ஏன் மண்ணெண்ணெயில் மூழ்க வைத்துப் பாதுகாக்கப்படுகின்றன?",
+        oE: ["They melt at room temperature", "They are highly reactive with air and water", "They are bad conductors of electricity", "They are the heaviest metals"],
+        oT: ["அவை அறை வெப்பநிலையில் உருகும்", "அவை காற்று மற்றும் நீருடன் மிக வேகமாக வினைபுரியும்", "அவை மின்சாரத்தைக் கடத்தாது", "அவை மிகக் கனமான உலோகங்கள்"],
+        a: 1,
+        exp: "Sodium and potassium are soft, highly reactive metals that react vigorously with air and water."
+    },
+    // 59 (a: 0)
+    {
+        qE: "Which non-metal is an exception to the rule that non-metals are poor conductors of electricity?",
+        qT: "அலோகங்கள் மின்சாரத்தைக் கடத்தாது என்ற விதிக்கு விதிவிலக்காக மின்சாரத்தைக் கடத்தும் அலோகம் எது?",
+        oE: ["Graphite", "Sulphur", "Iodine", "Phosphorus"],
+        oT: ["கிராஃபைட்", "சல்பர்", "அயோடின்", "பாஸ்பரஸ்"],
+        a: 0,
+        exp: "Non-metals are poor conductors of heat and electricity except graphite."
+    },
+    // 60 (a: 3)
+    {
+        qE: "Which non-metal is an exception to the rule that non-metals are non-lustrous?",
+        qT: "அலோகங்களுக்குப் பளபளப்பு இல்லை என்ற விதிக்கு விதிவிலக்காகப் பளபளப்பு கொண்ட அலோகம் எது?",
+        oE: ["Bromine", "Sulphur", "Carbon", "Iodine"],
+        oT: ["புரோமின்", "சல்பர்", "கார்பன்", "அயோடின்"],
+        a: 3,
+        exp: "Iodine is a lustrous non-metal."
+    },
+
+    // Block 16 (3, 2, 1, 0)
+    // 61 (a: 3)
+    {
+        qE: "What acid is formed when sulphur dioxide (SO2) dissolves in water?",
+        qT: "சல்பர் டை ஆக்சைடு (SO2) நீரில் கரையும்போது எந்த அமிலம் உருவாகிறது?",
+        oE: ["Sulphuric acid", "Hydrochloric acid", "Carbonic acid", "Sulphurous acid"],
+        oT: ["சல்பியூரிக் அமிலம்", "ஹைட்ரோகுளோரிக் அமிலம்", "கார்பானிக் அமிலம்", "சல்பூரஸ் அமிலம்"],
+        a: 3,
+        exp: "SO2 + H2O -> H2SO3 (Sulphurous acid), which turns blue litmus paper red."
+    },
+    // 62 (a: 2)
+    {
+        qE: "Deuterium oxide (D2O), known as heavy water, is used in nuclear reactors as what?",
+        qT: "கனநீர் எனப்படும் டியூட்டீரியம் ஆக்சைடு (D2O) அணு உலைகளில் எதற்காகப் பயன்படுத்தப்படுகிறது?",
+        oE: ["Fuel", "Explosive", "Moderator", "Catalyst"],
+        oT: ["எரிபொருள்", "வெடிபொருள்", "தணிப்பான் (Moderator)", "வினையூக்கி"],
+        a: 2,
+        exp: "Heavy water (D2O) is used as a moderator in nuclear reactors, while liquid hydrogen is used as rocket fuel."
+    },
+    // 63 (a: 1)
+    {
+        qE: "Temporary hardness of water is caused by the presence of which salts of calcium and magnesium?",
+        qT: "நீரின் தற்காலிகக் கடினத்தன்மை கால்சியம் மற்றும் மெக்னீசியத்தின் எந்த உப்புகளால் ஏற்படுகிறது?",
+        oE: ["Chlorides and sulphates", "Bicarbonates", "Nitrates", "Phosphates"],
+        oT: ["குளோரைடுகள் மற்றும் சல்பேட்டுகள்", "பைகார்பனேட்டுகள்", "நைட்ரேட்டுகள்", "பாஸ்பேட்டுகள்"],
+        a: 1,
+        exp: "Temporary hardness is due to bicarbonates of Ca and Mg (removed by boiling or Clark's method), while permanent hardness is due to chlorides and sulphates (removed by soda ash process)."
+    },
+    // 64 (a: 0)
+    {
+        qE: "Which allotrope of oxygen reduces the effect of harmful ultraviolet rays in the atmosphere?",
+        qT: "வளிமண்டலத்தில் தீங்கு விளைவிக்கும் புறஊதாக் கதிர்களின் தாக்கத்தைக் குறைக்கும் ஆக்ஸிஜனின் புறவேற்றுமை வடிவம் எது?",
+        oE: ["Ozone", "Heavy water", "Hydrogen peroxide", "Nitrous oxide"],
+        oT: ["ஓசோன்", "கனநீர்", "ஹைட்ரஜன் பெராக்சைடு", "நைட்ரஸ் ஆக்சைடு"],
+        a: 0,
+        exp: "Ozone (O3) is an allotrope of oxygen that absorbs ultraviolet rays."
+    },
+
+    // Block 17 (0, 2, 3, 1)
+    // 65 (a: 0)
+    {
+        qE: "What percentage of the Earth's atmosphere by volume is composed of Nitrogen?",
+        qT: "பூமியின் வளிமண்டலத்தில் கன அளவின்படி நைட்ரஜன் எத்தனை சதவீதம் உள்ளது?",
+        oE: ["78%", "21%", "50%", "65%"],
+        oT: ["78%", "21%", "50%", "65%"],
+        a: 0,
+        exp: "Nitrogen makes up 78% of the atmosphere by volume, and liquid nitrogen is used for refrigeration."
+    },
+    // 66 (a: 2)
+    {
+        qE: "Non-stick cooking utensils are coated with which fluorine-based polymer?",
+        qT: "ஒட்டாத சமையல் பாத்திரங்கள் (Non-stick utensils) எந்த ஃபுளோரின் சார்ந்த பாலிமரால் பூசப்படுகின்றன?",
+        oE: ["PVC", "Freon", "Teflon", "Rayon"],
+        oT: ["பிவிசி", "ஃப்ரீயான்", "டெஃப்லான்", "ரேயான்"],
+        a: 2,
+        exp: "Non-stick utensils are made of Teflon (polytetrafluoroethylene), whereas Freon is a CFC refrigerant."
+    },
+    // 67 (a: 3)
+    {
+        qE: "Why is Helium used as a component of breathing gases during deep-sea scuba diving?",
+        qT: "ஆழ்கடல் நீச்சலில் சுவாச வாயுக் கலவையில் ஹீலியம் ஏன் பயன்படுத்தப்படுகிறது?",
+        oE: ["It is the heaviest inert gas", "It is highly soluble in blood", "It produces fluorescent light", "It has low solubility in blood and reduces narcotic effects"],
+        oT: ["இது மிகக் கனமான மந்த வாயு", "இது இரத்தத்தில் அதிகம் கரையும்", "இது ஒளிரும் ஒளியை உருவாக்கும்", "இரத்தத்தில் குறைவாகக் கரைந்து மயக்க விளைவைக் குறைக்கிறது"],
+        a: 3,
+        exp: "Helium has very low solubility in body fluids/blood under pressure, reducing the narcotic effect at deep depths."
+    },
+    // 68 (a: 1)
+    {
+        qE: "Which inert gas is NOT present in the Earth's atmosphere?",
+        qT: "பூமியின் வளிமண்டலத்தில் காணப்படாத மந்த வாயு எது?",
+        oE: ["Argon", "Radon", "Neon", "Xenon"],
+        oT: ["ஆர்கான்", "ரேடான்", "நியான்", "செனான்"],
+        a: 1,
+        exp: "Except Radon (Rn), all other inert gases are present in the atmosphere."
+    },
+
+    // Block 18 (1, 0, 2, 3)
+    // 69 (a: 1)
+    {
+        qE: "Which inert gas is reported as the second most frequent cause of lung cancer after smoking, yet is also used in radiotherapy?",
+        qT: "புகைபிடித்தலுக்குப் பிறகு நுரையீரல் புற்றுநோய்க்கு இரண்டாவது முக்கியக் காரணமாகவும், கதிரியக்க சிகிச்சையிலும் பயன்படுத்தப்படும் மந்த வாயு எது?",
+        oE: ["Helium", "Radon", "Argon", "Neon"],
+        oT: ["ஹீலியம்", "ரேடான்", "ஆர்கான்", "நியான்"],
+        a: 1,
+        exp: "Radon is used in implantable seeds for cancer radiotherapy and arthritis treatment, though exposure is a leading cause of lung cancer."
+    },
+    // 70 (a: 0)
+    {
+        qE: "Which compound is called 'lunar caustic' and is used to prepare indelible ink used during voting?",
+        qT: "'லூனார் காஸ்டிக்' என்று அழைக்கப்பட்டு, வாக்களிக்கும் போது பயன்படுத்தப்படும் அழியாத மையைத் தயாரிக்கப் பயன்படும் சேர்மம் எது?",
+        oE: ["Silver nitrate", "Silver iodide", "Mercuric chloride", "Ferric oxide"],
+        oT: ["சில்வர் நைட்ரேட்", "சில்வர் அயோடைடு", "மெர்குரிக் குளோரைடு", "ஃபெரிக் ஆக்சைடு"],
+        a: 0,
+        exp: "Silver nitrate (AgNO3) is called lunar caustic and is used in voter ink."
+    },
+    // 71 (a: 2)
+    {
+        qE: "Which chemical compound is used for inducing artificial rain (cloud seeding)?",
+        qT: "செயற்கை மழையை உருவாக்கப் பயன்படுத்தப்படும் வேதிச் சேர்மம் எது?",
+        oE: ["Silver nitrate", "Hydrogen peroxide", "Silver iodide", "Cupric oxide"],
+        oT: ["சில்வர் நைட்ரேட்", "ஹைட்ரஜன் பெராக்சைடு", "சில்வர் அயோடைடு", "குப்ரிக் ஆக்சைடு"],
+        a: 2,
+        exp: "Silver iodide (AgI) is used for inducing artificial rain."
+    },
+    // 72 (a: 3)
+    {
+        qE: "Which compound is used as 'jeweller's rouge'?",
+        qT: "'நகைக்கடைக்காரரின் ரூஜ்' (Jeweller's rouge) ஆகப் பயன்படுத்தப்படும் சேர்மம் எது?",
+        oE: ["Ferrous oxide", "Zinc oxide", "Cupric oxide", "Ferric oxide"],
+        oT: ["ஃபெரஸ் ஆக்சைடு", "துத்தநாக ஆக்சைடு", "குப்ரிக் ஆக்சைடு", "ஃபெரிக் ஆக்சைடு"],
+        a: 3,
+        exp: "Ferric oxide (Fe2O3) is used in jeweller's rouge, while Ferrous oxide (FeO) is used in green glass."
+    },
+
+    // Block 19 (3, 1, 0, 2)
+    // 73 (a: 3)
+    {
+        qE: "Which compound is used for washing old oil paintings as well as acting as an oxidising and bleaching agent?",
+        qT: "பழைய எண்ணெய் ஓவியங்களைச் சுத்தம் செய்யவும், ஆக்சிஜனேற்றி மற்றும் வெளுப்பாக்கியாகவும் பயன்படும் சேர்மம் எது?",
+        oE: ["Heavy water", "Sulphuric acid", "Ammonia", "Hydrogen peroxide"],
+        oT: ["கனநீர்", "சல்பியூரிக் அமிலம்", "அம்மோனியா", "ஹைட்ரஜன் பெராக்சைடு"],
+        a: 3,
+        exp: "Hydrogen peroxide (H2O2) is used as an oxidising agent, bleaching agent, insecticide, and for washing old oil paintings."
+    },
+    // 74 (a: 1)
+    {
+        qE: "Which of the following is an example of a metalloid (semiconductor)?",
+        qT: "பின்வருவனவற்றில் உலோகப்போலிக்கு (குறைக்கடத்தி) உதாரணம் எது?",
+        oE: ["Sodium", "Arsenic", "Sulphur", "Mercury"],
+        oT: ["சோடியம்", "ஆர்சனிக்", "சல்பர்", "பாதரசம்"],
+        a: 1,
+        exp: "Boron, silicon, germanium, arsenic, antimony, tellurium, and polonium are metalloids (generally semiconductors)."
+    },
+    // 75 (a: 0)
+    {
+        qE: "Which element is used in the vulcanisation of rubber and in making gunpowder?",
+        qT: "ரப்பரை வல்கனைசேஷன் செய்யவும், துப்பாக்கி வெடிமருந்து தயாரிக்கவும் பயன்படும் தனிமம் எது?",
+        oE: ["Sulphur", "Bromine", "Chlorine", "Zinc"],
+        oT: ["சல்பர்", "புரோமின்", "குளோரின்", "துத்தநாகம்"],
+        a: 0,
+        exp: "Sulphur is used in antiseptics, vulcanisation of rubber, gunpowder, and medicine."
+    },
+    // 76 (a: 2)
+    {
+        qE: "Which zinc compound is used in making ointments?",
+        qT: "களிம்புகள் (Ointments) தயாரிக்கப் பயன்படும் துத்தநாகச் சேர்மம் எது?",
+        oE: ["Zinc sulphide", "Zinc chloride", "Zinc oxide", "Zinc sulphate"],
+        oT: ["துத்தநாக சல்பைடு", "துத்தநாக குளோரைடு", "துத்தநாக ஆக்சைடு", "துத்தநாக சல்பேட்"],
+        a: 2,
+        exp: "Zinc oxide is used in ointments, Zinc sulphide as white pigment, and Zinc chloride in the textile industry."
+    },
+
+    // Block 20 (2, 3, 1, 0)
+    // 77 (a: 2)
+    {
+        qE: "Which form of phosphorus is used in the match industry?",
+        qT: "தீப்பெட்டித் தொழிற்சாலையில் பயன்படுத்தப்படும் பாஸ்பரஸ் வகை எது?",
+        oE: ["White phosphorus", "Black phosphorus", "Red phosphorus", "Yellow phosphorus"],
+        oT: ["வெள்ளை பாஸ்பரஸ்", "கருப்பு பாஸ்பரஸ்", "சிவப்பு பாஸ்பரஸ்", "மஞ்சள் பாஸ்பரஸ்"],
+        a: 2,
+        exp: "Red phosphorus is used in the match industry, while white phosphorus is more reactive than red phosphorus."
+    },
+    // 78 (a: 3)
+    {
+        qE: "Which gas is used in the formation of mustard gas and bleaching powder?",
+        qT: "மஸ்டர்ட் வாயு மற்றும் சலவைத் தூள் தயாரிப்பில் பயன்படுத்தப்படும் வாயு எது?",
+        oE: ["Bromine", "Fluorine", "Nitrogen", "Chlorine"],
+        oT: ["புரோமின்", "ஃபுளோரின்", "நைட்ரஜன்", "குளோரின்"],
+        a: 3,
+        exp: "Chlorine is used in the formation of mustard gas, bleaching powder, PVC, insecticides, and herbicides."
+    },
+    // 79 (a: 1)
+    {
+        qE: "Which inert gas is used in plasma display panels (PDPs) and X-ray development with reduced radiation?",
+        qT: "பிளாஸ்மா காட்சித் திரைகள் மற்றும் குறைந்த கதிர்வீச்சு கொண்ட எக்ஸ்-ரே உருவாக்கத்தில் பயன்படுத்தப்படும் மந்த வாயு எது?",
+        oE: ["Neon", "Xenon", "Helium", "Argon"],
+        oT: ["நியான்", "செனான்", "ஹீலியம்", "ஆர்கான்"],
+        a: 1,
+        exp: "Xenon is used in incandescent lighting, plasma display panels (PDPs), and improved X-ray imaging."
+    },
+    // 80 (a: 0)
+    {
+        qE: "Austenite and ferrite are two allotropes of which metal?",
+        qT: "ஆஸ்டெனைட் மற்றும் ஃபெரைட் ஆகியவை எந்த உலோகத்தின் இரு புறவேற்றுமை வடிவங்கள்?",
+        oE: ["Iron", "Copper", "Gold", "Zinc"],
+        oT: ["இரும்பு", "தாமிரம்", "தங்கம்", "துத்தநாகம்"],
+        a: 0,
+        exp: "Just as diamond and graphite are allotropes of carbon, austenite and ferrite are two allotropes of iron."
+    },
+
+    // ================= 20 STATEMENT-BASED QUESTIONS (Q81 - Q100) =================
+    // Block 21 (0, 1, 2, 3)
+    // 81 (a: 0 - Only 1)
+    {
+        qE: "Consider the following statements:\n1. 1 Faraday is equal to 96,495 coulombs.\n2. The SI unit of specific conductance is Ohm.m.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. 1 ஃபாரடே என்பது 96,495 கூலூம்களுக்குச் சமம்.\n2. தன் மின்கடத்துத்திறனின் SI அலகு ஓம்.மீ ஆகும்.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 0,
+        exp: "Statement 1 is correct. Statement 2 is incorrect because Ohm.m is the unit of specific resistance (specific conductance is Ohm^-1 m^-1)."
+    },
+    // 82 (a: 1 - Only 2)
+    {
+        qE: "Consider the following statements:\n1. Primary cells are rechargeable because their chemical reactions are reversible.\n2. Lead acid accumulator is an example of a secondary cell.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. முதன்மை மின்கலன்களின் வேதிவினைகள் மீளும் தன்மையுடையதால் அவற்றை மீண்டும் மின்னேற்றம் செய்யலாம்.\n2. காரீய அமில சேமிப்புக் கலன் ஒரு துணை மின்கலனுக்கு உதாரணமாகும்.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 1,
+        exp: "Statement 1 is incorrect because primary cells have irreversible reactions and are non-rechargeable. Statement 2 is correct."
+    },
+    // 83 (a: 2 - Both 1 and 2)
+    {
+        qE: "Consider the following statements:\n1. All ores are minerals, but all minerals are not ores.\n2. Bauxite is an ore of aluminium, while clay is only a mineral of aluminium.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. அனைத்து தாதுக்களும் கனிமங்கள் ஆகும், ஆனால் அனைத்து கனிமங்களும் தாதுக்கள் அல்ல.\n2. பாக்சைட் அலுமினியத்தின் தாதுவாகும், அதே சமயம் களிமண் அலுமினியத்தின் கனிமம் மட்டுமே.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 2,
+        exp: "Both statements are correct."
+    },
+    // 84 (a: 3 - Neither 1 nor 2)
+    {
+        qE: "Consider the following statements:\n1. Roasting is performed in the absence of air for carbonate ores.\n2. Calcination is performed in excess of air for sulphide ores.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. கார்பனேட் தாதுக்களுக்கு காற்றில்லாத சூழலில் வறுத்தல் (Roasting) செய்யப்படுகிறது.\n2. சல்பைடு தாதுக்களுக்கு அதிகப்படியான காற்றில் காற்றில்லா வறுத்தல் (Calcination) செய்யப்படுகிறது.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 3,
+        exp: "Both statements are incorrect because Roasting and Calcination are swapped."
+    },
+
+    // Block 22 (2, 0, 3, 1)
+    // 85 (a: 2 - Both 1 and 2)
+    {
+        qE: "Consider the following statements:\n1. In the froth flotation process, mineral particles become wet by oil while gangue particles become wet by water.\n2. Zone refining is used to purify silicon and germanium.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. நுரை மிதப்பு முறையில் கனிமத் துகள்கள் எண்ணெயாலும், கனிமக் கழிவுகள் நீராலும் நனைக்கப்படுகின்றன.\n2. சிலிக்கான் மற்றும் ஜெர்மானியத்தைத் தூய்மைப்படுத்த புலத் தூய்மையாக்கல் பயன்படுகிறது.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 2,
+        exp: "Both statements are correct."
+    },
+    // 86 (a: 0 - Only 1)
+    {
+        qE: "Consider the following statements:\n1. German silver contains copper, zinc, and nickel.\n2. Bronze is an alloy of copper and zinc.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. ஜெர்மன் சில்வர் தாமிரம், துத்தநாகம் மற்றும் நிக்கலைக் கொண்டுள்ளது.\n2. வெண்கலம் என்பது தாமிரம் மற்றும் துத்தநாகத்தின் கலவையாகும்.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 0,
+        exp: "Statement 1 is correct. Statement 2 is incorrect because Bronze is Cu + Sn (Brass is Cu + Zn)."
+    },
+    // 87 (a: 3 - Neither 1 nor 2)
+    {
+        qE: "Consider the following statements:\n1. Alloys are always better conductors of electricity than pure metals.\n2. Alloys corrode much faster than pure metals.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. உலோகக் கலவைகள் எப்போதும் தூய உலோகங்களை விட மின்சாரத்தை நன்றாகக் கடத்தும்.\n2. உலோகக் கலவைகள் தூய உலோகங்களை விட மிக வேகமாக அரிமானம் அடையும்.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 3,
+        exp: "Both statements are incorrect. Alloys have less electrical conductance than pure metals and resist corrosion much better."
+    },
+    // 88 (a: 1 - Only 2)
+    {
+        qE: "Consider the following statements:\n1. Stainless steel consists solely of iron and carbon.\n2. Duralumin is an aluminium-based alloy containing copper, magnesium, and manganese.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. துருப்பிடிக்காத எஃகு இரும்பு மற்றும் கார்பனை மட்டுமே கொண்டுள்ளது.\n2. டியூராலுமின் என்பது தாமிரம், மெக்னீசியம் மற்றும் மாங்கனீசு கொண்ட அலுமினியம் சார்ந்த உலோகக் கலவையாகும்.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 1,
+        exp: "Statement 1 is incorrect because stainless steel contains Fe (75%) + Cr (15%) + Ni (10%) + C (0.05%). Statement 2 is correct."
+    },
+
+    // Block 23 (1, 3, 0, 2)
+    // 89 (a: 1 - Only 2)
+    {
+        qE: "Consider the following statements:\n1. Copper is more reactive than iron in the reactivity series.\n2. When iron nails are placed in blue copper sulphate solution, the blue colour disappears.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. வினைத்திறன் வரிசையில் இரும்பை விட தாமிரம் அதிக வினைத்திறன் கொண்டது.\n2. நீல நிற காப்பர் சல்பேட் கரைசலில் இரும்பு ஆணிகளை வைக்கும்போது அதன் நீல நிறம் மறைகிறது.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 1,
+        exp: "Statement 1 is incorrect because iron is more reactive than copper, which is why iron displaces copper and causes the blue colour to fade (Statement 2)."
+    },
+    // 90 (a: 3 - Neither 1 nor 2)
+    {
+        qE: "Consider the following statements:\n1. Silver, gold, and platinum react violently with air on strong heating.\n2. Lead is the best conductor of electricity among metals.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. வெள்ளி, தங்கம் மற்றும் பிளாட்டினம் அதிகமாக வெப்பப்படுத்தும்போது காற்றுடன் தீவிரமாக வினைபுரியும்.\n2. உலோகங்களிலேயே காரீயம் மின்சாரத்தை மிகச் சிறப்பாகக் கடத்தும்.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 3,
+        exp: "Both statements are incorrect. Silver, gold, and platinum do not react with air even on strong heating; Silver is the best conductor while Lead is a bad conductor."
+    },
+    // 91 (a: 0 - Only 1)
+    {
+        qE: "Consider the following statements:\n1. Metals are electropositive in nature and form basic oxides.\n2. Non-metals are electropositive in nature and form cations by losing electrons.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. உலோகங்கள் நேர்மின் தன்மை கொண்டவை மற்றும் கார ஆக்சைடுகளை உருவாக்குகின்றன.\n2. அலோகங்கள் நேர்மின் தன்மை கொண்டவை மற்றும் எலக்ட்ரான்களை இழந்து நேர்மின் அயனிகளை உருவாக்குகின்றன.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 0,
+        exp: "Statement 1 is correct. Statement 2 is incorrect because non-metals are electronegative and form anions by gaining electrons."
+    },
+    // 92 (a: 2 - Both 1 and 2)
+    {
+        qE: "Consider the following statements:\n1. CO, NO, N2O, and H2O are examples of neutral oxides of non-metals.\n2. Protium is the only isotope in the periodic table having zero neutrons.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. CO, NO, N2O மற்றும் H2O ஆகியவை அலோகங்களின் நடுநிலை ஆக்சைடுகளுக்கு உதாரணங்கள்.\n2. தனிம வரிசை அட்டவணையில் நியூட்ரான்கள் இல்லாத ஒரே ஐசோடோப்பு புரோட்டியம் ஆகும்.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 2,
+        exp: "Both statements are correct."
+    },
+
+    // Block 24 (3, 2, 1, 0)
+    // 93 (a: 3 - Neither 1 nor 2)
+    {
+        qE: "Consider the following statements:\n1. Hard water gives more froth with soap than soft water.\n2. Permanent hardness of water can be removed simply by boiling.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. மென்நீரை விட கடின நீர் சோப்புடன் அதிக நுரையைத் தரும்.\n2. நீரின் நிரந்தரக் கடினத்தன்மையை வெறுமனே கொதிக்க வைப்பதன் மூலம் நீக்கலாம்.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 3,
+        exp: "Both statements are incorrect. Soft water gives more froth than hard water, and boiling removes only temporary hardness (permanent hardness requires the soda ash process)."
+    },
+    // 94 (a: 2 - Both 1 and 2)
+    {
+        qE: "Consider the following statements:\n1. White phosphorus is more reactive than red phosphorus.\n2. Helium is light and non-inflammable, making it suitable for balloons and weather indicators.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. சிவப்பு பாஸ்பரஸை விட வெள்ளை பாஸ்பரஸ் அதிக வினைத்திறன் கொண்டது.\n2. ஹீலியம் லேசானது மற்றும் எரியாத தன்மையுடையதால் பலூன்கள் மற்றும் வானிலை கருவிகளில் பயன்படுகிறது.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 2,
+        exp: "Both statements are correct."
+    },
+    // 95 (a: 1 - Only 2)
+    {
+        qE: "Consider the following statements:\n1. All non-metals are arranged in the s-block of the periodic table.\n2. Non-metals exist in all three physical states: solid, liquid, and gas.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. அனைத்து அலோகங்களும் தனிம வரிசை அட்டவணையின் s-தொகுதியில் அமைக்கப்பட்டுள்ளன.\n2. அலோகங்கள் திண்மம், திரவம் மற்றும் வாயு ஆகிய மூன்று இயற்பியல் நிலைகளிலும் காணப்படுகின்றன.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 1,
+        exp: "Statement 1 is incorrect because all non-metals are arranged in the p-block only. Statement 2 is correct (10 solids, 11 gases, and 1 liquid—bromine)."
+    },
+    // 96 (a: 0 - Only 1)
+    {
+        qE: "Consider the following statements:\n1. Osmium is about 22.5 times heavier than water and nearly 3 times heavier than iron.\n2. Lithium is the heaviest metallic element found in nature.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. ஆஸ்மியம் நீரை விட சுமார் 22.5 மடங்கும், இரும்பை விட ஏறத்தாழ 3 மடங்கும் கனமானது.\n2. இயற்கையில் காணப்படும் மிகக் கனமான உலோகம் லித்தியம் ஆகும்.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 0,
+        exp: "Statement 1 is correct. Statement 2 is incorrect because Lithium is the lightest metal (about half as heavy as water)."
+    },
+
+    // Block 25 (0, 2, 1, 3)
+    // 97 (a: 0 - Only 1)
+    {
+        qE: "Consider the following statements:\n1. Argon is used in welding arcs and electric bulbs.\n2. Radon is the most abundant inert gas in the Earth's atmosphere.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. ஆர்கான் வெல்டிங் வில் மற்றும் மின்விளக்குகளில் பயன்படுத்தப்படுகிறது.\n2. பூமியின் வளிமண்டலத்தில் மிக அதிகமாக உள்ள மந்த வாயு ரேடான் ஆகும்.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 0,
+        exp: "Statement 1 is correct. Statement 2 is incorrect because Radon is not present in the atmosphere."
+    },
+    // 98 (a: 2 - Both 1 and 2)
+    {
+        qE: "Consider the following statements:\n1. Gypsum is calcium sulphate dihydrate (CaSO4·2H2O).\n2. Calomel is mercurous/mercuric chloride (Hg2Cl2).",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. ஜிப்சம் என்பது கால்சியம் சல்பேட் டைஹைட்ரேட் (CaSO4·2H2O) ஆகும்.\n2. கலோமல் என்பது பாதரச குளோரைடு (Hg2Cl2) ஆகும்.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 2,
+        exp: "Both statements are correct."
+    },
+    // 99 (a: 1 - Only 2)
+    {
+        qE: "Consider the following statements:\n1. Sodium and potassium float gently over water without burning.\n2. Calcium floats over water while sodium and potassium burn in water.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. சோடியம் மற்றும் பொட்டாசியம் எரியாமல் நீரின் மேல் மெதுவாக மிதக்கின்றன.\n2. கால்சியம் நீரின் மேல் மிதக்கிறது, அதே சமயம் சோடியம் மற்றும் பொட்டாசியம் நீரில் எரிகின்றன.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 1,
+        exp: "Statement 1 is incorrect. Statement 2 is correct."
+    },
+    // 100 (a: 3 - Neither 1 nor 2)
+    {
+        qE: "Consider the following statements:\n1. In electrochemical cell diagrams, the cathode is shown as negative (-) and the anode as positive (+).\n2. Reduction occurs in the anode compartment of an electrochemical cell.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. மின்வேதி மின்கல வரைபடங்களில் கேத்தோடு எதிர்மறையாகவும் (-) ஆனோடு நேர்மறையாகவும் (+) காட்டப்படுகிறது.\n2. மின்வேதி மின்கலனின் ஆனோடு பகுதியில் ஒடுக்கம் நிகழ்கிறது.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 3,
+        exp: "Both statements are incorrect. In galvanic cell diagrams, the anode is negative (-) where oxidation occurs, and the cathode is positive (+) where reduction occurs."
+    }
+];
+let quizData = [];
+let currentQ = 0;
+let answers = [];
+let status = []; // 0: Not Visited, 1: Not Answered, 2: Answered, 3: Marked, 4: Answered & Marked
+
+// Shuffle array algorithm
+function shuffleArray(array) {
+    let shuffled = array.slice();
+    for (let i = shuffled.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+    return shuffled;
+}
+
+// Switch Views
+function switchView(viewId) {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.getElementById(viewId).classList.add('active');
+}
+
+function startQuiz() {
+    quizData = shuffleArray(baseQuizData);
+   answers = new Array(quizData.length).fill(null);
+   status = new Array(quizData.length).fill(0);
+    
+    switchView('view-quiz');
+    
+    buildPalette();
+    loadQuestion(0);
+    startTimer();
+    
+    if(window.innerWidth <= 768) {
+        document.getElementById('close-palette-btn').style.display = 'block';
+    }
+}
+
+function buildPalette() {
+    const grid = document.getElementById('palette-grid');
+    grid.innerHTML = '';
+    for(let i=0; i<quizData.length; i++) {
+        let bubble = document.createElement('div');
+        bubble.className = 'q-bubble status-' + status[i];
+        bubble.innerText = (i+1);
+        bubble.id = 'pb-' + i;
+        bubble.onclick = () => jumpToQuestion(i);
+        grid.appendChild(bubble);
+    }
+}
+
+function syncAnswer() {
+    let selected = document.querySelector('input[name="opt"]:checked');
+    if(selected) {
+        answers[currentQ] = parseInt(selected.value);
+    } else {
+        answers[currentQ] = null;
+    }
+}
+
+function updatePaletteCSS() {
+    for(let i=0; i<quizData.length; i++) {
+        let bubble = document.getElementById('pb-' + i);
+        bubble.className = 'q-bubble status-' + status[i];
+        if(i === currentQ) bubble.classList.add('active');
+    }
+}
+
+function loadQuestion(index) {
+    if(status[currentQ] === 0) {
+        status[currentQ] = (answers[currentQ] !== null) ? 2 : 1;
+    }
+    
+    currentQ = index;
+    if(status[currentQ] === 0) status[currentQ] = 1;
+
+    document.getElementById('q-no').innerText = "Question " + (currentQ + 1);
+    
+    // Format statement questions with line breaks
+    let qTextEn = quizData[currentQ].qE.replace(/\n/g, "<br>");
+    let qTextTa = quizData[currentQ].qT.replace(/\n/g, "<br>");
+    
+    document.getElementById('q-text-en').innerHTML = qTextEn;
+    document.getElementById('q-text-ta').innerHTML = qTextTa;
+
+    let optHtml = '';
+    for(let i=0; i<4; i++) {
+        let checked = (answers[currentQ] === i) ? 'checked' : '';
+        optHtml += `
+            <label class="option-label">
+                <input type="radio" name="opt" value="${i}" ${checked} onchange="syncAnswer()">
+                <div>
+                    <div>${quizData[currentQ].oE[i]}</div>
+                    <div style="color: var(--text-secondary); font-size: 0.9rem; margin-top: 4px;">${quizData[currentQ].oT[i]}</div>
+                </div>
+            </label>
+        `;
+    }
+    document.getElementById('options-container').innerHTML = optHtml;
+    
+    // Clear scroll position to top of container when moving to a new question
+    document.querySelector('.question-scroll-area').scrollTop = 0;
+    
+    updatePaletteCSS();
+}
+
+function jumpToQuestion(i) {
+    syncAnswer();
+    loadQuestion(i);
+    if(window.innerWidth <= 768) togglePalette();
+}
+
+function saveAndNext() {
+    syncAnswer();
+    status[currentQ] = (answers[currentQ] !== null) ? 2 : 1;
+    if(currentQ < quizData.length - 1) loadQuestion(currentQ + 1);
+    else updatePaletteCSS();
+}
+
+function markAndNext() {
+    syncAnswer();
+    status[currentQ] = (answers[currentQ] !== null) ? 4 : 3;
+    if(currentQ < quizData.length - 1) loadQuestion(currentQ + 1);
+    else updatePaletteCSS();
+}
+
+function clearResponse() {
+    answers[currentQ] = null;
+    status[currentQ] = 1;
+    loadQuestion(currentQ);
+}
+
+function prevQuestion() {
+    syncAnswer();
+    if(currentQ > 0) loadQuestion(currentQ - 1);
+}
+
+function togglePalette() {
+    document.getElementById('palette').classList.toggle('open');
+}
+
+// Timer Logic
+let timeLimit = 30 * 60; // 15 mins
+let timerInterval;
+
+function startTimer() {
+    timerInterval = setInterval(() => {
+        timeLimit--;
+        let m = Math.floor(timeLimit / 60).toString().padStart(2, '0');
+        let s = (timeLimit % 60).toString().padStart(2, '0');
+        document.getElementById('timer').innerText = m + ':' + s;
+        if(timeLimit <= 0) {
+            clearInterval(timerInterval);
+            submitExam();
+        }
+    }, 1000);
+}
+
+// Custom Submit Modals
+function showSubmitConfirm() {
+    syncAnswer();
+    let unattempted = answers.filter(a => a === null).length;
+    let warningTxt = document.getElementById('unanswered-warning');
+    if(unattempted > 0) {
+        warningTxt.innerText = `You have ${unattempted} unattempted questions!`;
+        warningTxt.style.display = 'block';
+    } else {
+        warningTxt.style.display = 'none';
+    }
+    document.getElementById('confirm-modal').style.display = 'flex';
+}
+
+function closeSubmitConfirm() {
+    document.getElementById('confirm-modal').style.display = 'none';
+}
+
+function submitExam() {
+    clearInterval(timerInterval);
+    document.getElementById('confirm-modal').style.display = 'none';
+    syncAnswer();
+    
+    let correct = 0, wrong = 0, unattempted = 0;
+    
+    quizData.forEach((q, i) => {
+        if(answers[i] === null) unattempted++;
+        else if(answers[i] === q.a) correct++;
+        else wrong++;
+    });
+    
+    let score = correct - (wrong * 0.3333);
+    
+    document.getElementById('res-score').innerText = score.toFixed(2);
+    document.getElementById('res-correct').innerText = correct;
+    document.getElementById('res-wrong').innerText = wrong;
+    document.getElementById('res-unattempted').innerText = unattempted;
+    document.getElementById('out-of-text').innerText = `(Out of ${quizData.length})`;
+    switchView('view-results');
+}
+
+// Detailed Review with Tabs
+function showDetailedReview() {
+    let htmlCorrect = '';
+    let htmlWrong = '';
+    let htmlUnattempted = '';
+    
+    quizData.forEach((q, i) => {
+        let isAttempted = answers[i] !== null;
+        let isCorrect = isAttempted && answers[i] === q.a;
+        let cssClass = !isAttempted ? 'unattempted' : (isCorrect ? 'correct' : 'wrong');
+        
+        let chosenText = isAttempted ? q.oE[answers[i]] : "None";
+        let correctText = q.oE[q.a];
+        
+        let qText = q.qE.replace(/\n/g, "<br>");
+        let tagHtml = !isAttempted ? `<span class="answer-tag tag-unattempted">Unattempted</span>` : 
+                      isCorrect ? `<span class="answer-tag tag-correct">Correct (+1.0)</span>` : 
+                      `<span class="answer-tag tag-wrong">Incorrect (-0.33)</span>`;
+                      
+        let explanationText = q.exp || `The correct answer is ${correctText}.`;
+        
+        let itemHtml = `
+            <div class="review-item ${cssClass}">
+                <strong style="font-size: 1.1rem; color: #fff;">Q${i+1}: ${qText}</strong><br>
+                ${tagHtml}
+                <div style="margin-top: 15px; font-size: 0.95rem; display: grid; gap: 8px;">
+                    <div><span style="color: var(--text-secondary)">Your Answer:</span> <span style="color: ${!isAttempted ? '#9e9e9e' : isCorrect ? 'var(--color-answered)' : 'var(--color-not-answered)'}">${chosenText}</span></div>
+                    <div><span style="color: var(--text-secondary)">Correct Answer:</span> <span style="color: var(--color-answered); font-weight: bold;">${correctText}</span></div>
+                </div>
+                <div class="explanation-box">
+                    <strong style="color: var(--primary-cyan);">Explanation:</strong><br>
+                    ${explanationText}
+                </div>
+            </div>
+        `;
+        
+        if (!isAttempted) htmlUnattempted += itemHtml;
+        else if (isCorrect) htmlCorrect += itemHtml;
+        else htmlWrong += itemHtml;
+    });
+    
+    // Inject Content
+    document.getElementById('review-content-correct').innerHTML = htmlCorrect || "<div style='text-align:center; padding: 30px; color: var(--text-secondary);'>No correct answers recorded in this session.</div>";
+    document.getElementById('review-content-wrong').innerHTML = htmlWrong || "<div style='text-align:center; padding: 30px; color: var(--color-answered); font-weight: bold;'>Amazing job! You had no incorrect answers!</div>";
+    document.getElementById('review-content-unattempted').innerHTML = htmlUnattempted || "<div style='text-align:center; padding: 30px; color: var(--text-secondary);'>You attempted every single question. Great effort!</div>";
+    
+    // Setup Tab counts
+    document.getElementById('tab-count-correct').innerText = document.getElementById('res-correct').innerText;
+    document.getElementById('tab-count-wrong').innerText = document.getElementById('res-wrong').innerText;
+    document.getElementById('tab-count-unattempted').innerText = document.getElementById('res-unattempted').innerText;
+    
+    // Display Section
+    document.getElementById('post-exam-actions').style.display = 'none';
+    document.getElementById('detailed-review-section').style.display = 'block';
+    
+    // Default to the first tab that has data
+    if (htmlWrong) switchTab('wrong');
+    else if (htmlCorrect) switchTab('correct');
+    else switchTab('unattempted');
+}
+
+function switchTab(tabId) {
+    // Reset buttons and content visibility
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+    
+    // Activate chosen tab
+    document.querySelector(`.tab-btn[data-tab="${tabId}"]`).classList.add('active');
+    document.getElementById(`review-content-${tabId}`).classList.add('active');
+}
+</script>
+</body>
+</html>
